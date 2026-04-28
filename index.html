@@ -295,24 +295,6 @@
             flex-shrink: 0;
         }
 
-        @media (max-width: 640px) {
-            .sidebar {
-                width: 56px;
-            }
-
-            .sidebar .sidebar-label {
-                display: none;
-            }
-
-            .sidebar-section-title {
-                display: none;
-            }
-
-            .sidebar-dancer-name {
-                display: none;
-            }
-        }
-
         .sidebar-section {
             padding: 12px;
             border-bottom: 1px solid var(--border);
@@ -465,11 +447,7 @@
             accent-color: var(--accent);
         }
 
-        @media (max-width: 480px) {
-            .audio-bar {
-                flex-wrap: wrap;
-            }
-        }
+
 
         /* ── Modals ── */
         .modal-backdrop {
@@ -597,6 +575,382 @@
         /* ── Responsive canvas resize ── */
         #stageCanvas {
             display: block;
+        }
+
+        /* ── Mobile dancers panel toggle button ── */
+        .mobile-dancers-fab {
+            display: none;
+            position: fixed;
+            bottom: calc(128px + env(safe-area-inset-bottom, 0px));
+            right: 14px;
+            z-index: 150;
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            background: var(--accent);
+            color: #0d0f14;
+            border: none;
+            cursor: pointer;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 4px 16px rgba(0,0,0,0.4);
+            transition: transform .15s;
+        }
+        .mobile-dancers-fab:active {
+            transform: scale(0.92);
+        }
+
+        /* ── Mobile sidebar overlay panel ── */
+        .sidebar-overlay-backdrop {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.5);
+            z-index: 190;
+        }
+        .sidebar-overlay-backdrop.open {
+            display: block;
+        }
+
+        /* ══════════════════════════════════════════════════
+           MOBILE PORTRAIT — max-width: 768px
+        ══════════════════════════════════════════════════ */
+        @media (max-width: 768px) {
+
+            /* ── Safe area padding ── */
+            body {
+                padding-bottom: env(safe-area-inset-bottom, 0px);
+            }
+
+            /* ── Dashboard topbar: simplified ── */
+            .topbar {
+                height: 52px;
+                padding: 0 12px;
+            }
+            #userLabel {
+                display: none !important;
+            }
+            .topbar .btn-ghost .sidebar-label {
+                display: none;
+            }
+
+            /* ── Dashboard heading ── */
+            #dashScreen > div:nth-child(2) {
+                padding: 16px 16px 4px !important;
+            }
+            #dashScreen > div:nth-child(2) h2 {
+                font-size: 19px !important;
+            }
+            #dashScreen > div:nth-child(2) p {
+                display: none;
+            }
+
+            /* ── Dashboard grid: single column ── */
+            .choreo-grid {
+                grid-template-columns: 1fr !important;
+                gap: 12px;
+                padding: 12px 16px 24px;
+            }
+            .choreo-card {
+                padding: 16px;
+            }
+            .choreo-card-new {
+                min-height: 72px;
+            }
+            /* Touch-friendly action buttons on cards */
+            .choreo-card .btn-icon.btn-sm {
+                min-width: 44px;
+                min-height: 44px;
+                padding: 10px;
+            }
+
+            /* ── Editor topbar ── */
+            .editor-topbar {
+                height: 48px;
+                padding: 0 8px;
+                gap: 6px;
+            }
+            #editorTitle {
+                font-size: 14px !important;
+                min-width: 0;
+            }
+
+            /* ── Tool buttons: touch-friendly ── */
+            .tool-group {
+                padding: 2px;
+            }
+            .tool-btn {
+                min-width: 40px;
+                min-height: 40px;
+                padding: 8px;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+            }
+
+            /* ── Save button: prominent on mobile ── */
+            .editor-topbar .btn-primary {
+                min-width: 44px;
+                min-height: 44px;
+                padding: 8px 10px;
+            }
+            .editor-topbar .btn-primary .sidebar-label {
+                display: none;
+            }
+
+            /* ── Sidebar: HIDDEN in portrait, becomes overlay panel ── */
+            .sidebar {
+                display: none !important;
+                position: fixed;
+                bottom: 0;
+                left: 0;
+                right: 0;
+                top: auto;
+                width: 100% !important;
+                max-height: 55vh;
+                z-index: 195;
+                border-right: none;
+                border-top: 1px solid var(--border);
+                border-radius: 16px 16px 0 0;
+                flex-direction: column;
+                overflow-y: auto;
+                padding-bottom: env(safe-area-inset-bottom, 0px);
+            }
+            .sidebar.mobile-open {
+                display: flex !important;
+            }
+
+            /* Dancer items in mobile panel: full width, touch-friendly */
+            .sidebar.mobile-open .dancer-item {
+                padding: 10px 12px;
+                min-height: 48px;
+            }
+            .sidebar.mobile-open .dancer-name-text {
+                font-size: 15px;
+                display: inline !important;
+            }
+            .sidebar.mobile-open .sidebar-dancer-name {
+                display: inline !important;
+            }
+            .sidebar.mobile-open .sidebar-section-title {
+                display: block !important;
+            }
+            .sidebar.mobile-open .sidebar-label {
+                display: inline !important;
+            }
+            .sidebar.mobile-open .tool-btn {
+                min-width: 44px;
+                min-height: 44px;
+            }
+            /* Hide info section in mobile panel to save space */
+            .sidebar.mobile-open .sidebar-section:last-child {
+                display: none;
+            }
+
+            /* ── Show the FAB ── */
+            .mobile-dancers-fab {
+                display: flex;
+            }
+
+            /* ── Canvas container: tighter padding ── */
+            .canvas-container {
+                padding: 8px;
+            }
+
+            /* ── Audio bar: compact ── */
+            .audio-bar {
+                padding: 6px 8px;
+                gap: 6px;
+            }
+
+            /* ── Frames bar: touch-friendly chips ── */
+            .frames-bar {
+                height: auto;
+                min-height: 56px;
+                padding: 6px 8px;
+                padding-bottom: calc(6px + env(safe-area-inset-bottom, 0px));
+            }
+            .frame-chip {
+                min-height: 44px;
+                height: 44px;
+                font-size: 13px;
+                padding: 0 12px;
+                min-width: 88px;
+            }
+            .frame-chip-add {
+                min-width: 44px;
+                width: 44px;
+                min-height: 44px;
+                height: 44px;
+            }
+
+            /* ── Toast: above safe area ── */
+            #toast {
+                bottom: calc(24px + env(safe-area-inset-bottom, 0px));
+            }
+
+            /* ── Modals: full width on mobile ── */
+            .modal {
+                max-width: 100%;
+                border-radius: 16px;
+                padding: 24px 20px;
+            }
+            .modal .btn {
+                min-height: 44px;
+            }
+
+            /* ── Auth card on mobile ── */
+            .auth-card {
+                padding: 28px 20px;
+                border-radius: 16px;
+            }
+
+            /* ── Buttons: no hover transforms on touch ── */
+            .btn-primary:hover {
+                transform: none;
+            }
+            .choreo-card:hover {
+                transform: none;
+            }
+
+            /* ── Editor screen: fill viewport exactly ── */
+            #editorScreen {
+                min-height: 100vh;
+                min-height: 100dvh;
+                max-height: 100vh;
+                max-height: 100dvh;
+                overflow: hidden;
+            }
+            .editor-layout {
+                overflow: hidden;
+            }
+        }
+
+        /* ══════════════════════════════════════════════════
+           MOBILE LANDSCAPE — short viewport
+        ══════════════════════════════════════════════════ */
+        @media (max-height: 500px) and (max-width: 960px) {
+
+            /* ── Editor topbar: compressed ── */
+            .editor-topbar {
+                height: 40px;
+                padding: 0 8px;
+                gap: 4px;
+            }
+            #editorTitle {
+                font-size: 13px !important;
+            }
+
+            /* ── Sidebar in landscape: narrow icon-only strip ── */
+            .sidebar {
+                /* Reset portrait overrides */
+                display: flex !important;
+                position: static !important;
+                bottom: auto !important;
+                left: auto !important;
+                right: auto !important;
+                top: auto !important;
+                max-height: none !important;
+                border-radius: 0 !important;
+                border-right: 1px solid var(--border) !important;
+                border-top: none !important;
+                width: 52px !important;
+                z-index: auto !important;
+            }
+            .sidebar .sidebar-label,
+            .sidebar .sidebar-section-title,
+            .sidebar .sidebar-dancer-name {
+                display: none !important;
+            }
+            /* Info section hidden in landscape */
+            .sidebar .sidebar-section:last-child {
+                display: none;
+            }
+            .sidebar .dancer-item {
+                padding: 6px;
+                justify-content: center;
+            }
+            .sidebar .dancer-dot {
+                width: 32px;
+                height: 32px;
+                font-size: 11px;
+            }
+            .sidebar .tool-btn {
+                min-width: 32px;
+                min-height: 32px;
+            }
+            .sidebar .sidebar-section {
+                padding: 6px;
+            }
+            .sidebar .btn.btn-ghost {
+                padding: 4px;
+            }
+
+            /* ── Hide the FAB in landscape (sidebar visible) ── */
+            .mobile-dancers-fab {
+                display: none !important;
+            }
+            /* ── Hide sidebar overlay in landscape ── */
+            .sidebar-overlay-backdrop {
+                display: none !important;
+            }
+
+            /* ── Audio bar: collapsed in landscape ── */
+            .audio-bar {
+                display: none;
+            }
+
+            /* ── Canvas: tight padding ── */
+            .canvas-container {
+                padding: 4px;
+            }
+
+            /* ── Frames bar: compact ── */
+            .frames-bar {
+                height: auto;
+                min-height: 40px;
+                padding: 3px 6px;
+            }
+            .frame-chip {
+                min-height: 36px;
+                height: 36px;
+                font-size: 11px;
+                padding: 0 8px;
+                min-width: 64px;
+            }
+            .frame-chip-add {
+                min-width: 36px;
+                width: 36px;
+                min-height: 36px;
+                height: 36px;
+            }
+
+            /* ── Editor: strict viewport containment ── */
+            #editorScreen {
+                min-height: 100vh;
+                min-height: 100dvh;
+                max-height: 100vh;
+                max-height: 100dvh;
+                overflow: hidden;
+            }
+        }
+
+        /* ══════════════════════════════════════════════════
+           SMALL PHONE — max-width: 380px
+        ══════════════════════════════════════════════════ */
+        @media (max-width: 380px) {
+            .topbar {
+                padding: 0 8px;
+            }
+            .auth-logo {
+                font-size: 18px !important;
+            }
+            .editor-topbar .tool-group {
+                gap: 2px;
+            }
+            .choreo-grid {
+                padding: 8px 10px 20px;
+            }
         }
     </style>
 
@@ -788,6 +1142,13 @@
                 </div>
             </div>
         </div>
+
+        <!-- Mobile: floating button to toggle dancers panel -->
+        <button class="mobile-dancers-fab" id="mobileDancersFab" onclick="toggleMobileDancers()" title="Bailarines">
+            <i data-lucide="users" style="width:22px;height:22px;"></i>
+        </button>
+        <!-- Mobile: backdrop for dancers panel -->
+        <div class="sidebar-overlay-backdrop" id="sidebarOverlay" onclick="toggleMobileDancers()"></div>
     </div>
 
     <!-- ══════════════════════════════════════════
@@ -1755,6 +2116,24 @@
         /* ═══════════════════════════════════════════════════════════
            INIT
         ═══════════════════════════════════════════════════════════ */
+        /* ═══════════════════════════════════════════════════════════
+           MOBILE — Dancers panel toggle
+        ═══════════════════════════════════════════════════════════ */
+        function toggleMobileDancers() {
+            const sidebar = document.getElementById('editorSidebar');
+            const overlay = document.getElementById('sidebarOverlay');
+            const isOpen = sidebar.classList.contains('mobile-open');
+            if (isOpen) {
+                sidebar.classList.remove('mobile-open');
+                overlay.classList.remove('open');
+            } else {
+                sidebar.classList.add('mobile-open');
+                overlay.classList.add('open');
+                renderDancerList();
+                lucide.createIcons();
+            }
+        }
+
         window.addEventListener('load', () => {
             lucide.createIcons();
 
@@ -1769,6 +2148,13 @@
         window.addEventListener('resize', () => {
             if (document.getElementById('editorScreen').classList.contains('active')) {
                 sizeCanvas();
+            }
+            // Auto-close mobile dancers panel on orientation change
+            const sidebar = document.getElementById('editorSidebar');
+            const overlay = document.getElementById('sidebarOverlay');
+            if (sidebar && sidebar.classList.contains('mobile-open')) {
+                sidebar.classList.remove('mobile-open');
+                overlay.classList.remove('open');
             }
         });
     </script>
