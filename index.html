@@ -1,0 +1,1777 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Coreografías — Stage Manager</title>
+
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- Google Fonts: Syne (display) + DM Sans (body) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+        href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=DM+Sans:wght@300;400;500;600&display=swap"
+        rel="stylesheet" />
+
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.js"></script>
+
+    <style>
+        /* ── CSS Variables & Base ── */
+        :root {
+            --bg: #0d0f14;
+            --surface: #161920;
+            --surface2: #1e2229;
+            --border: #2a2f3a;
+            --accent: #e8ff47;
+            --accent2: #47d9ff;
+            --danger: #ff4f6d;
+            --text: #f0f2f5;
+            --muted: #6b7280;
+            --radius: 12px;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'DM Sans', sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        h1,
+        h2,
+        h3,
+        .font-display {
+            font-family: 'Syne', sans-serif;
+        }
+
+        /* ── Scrollbar ── */
+        ::-webkit-scrollbar {
+            width: 4px;
+            height: 4px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: var(--surface);
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: var(--border);
+            border-radius: 4px;
+        }
+
+        /* ── Utility ── */
+        .glass {
+            background: rgba(22, 25, 32, 0.85);
+            backdrop-filter: blur(16px);
+            border: 1px solid var(--border);
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            padding: 10px 18px;
+            border-radius: var(--radius);
+            font-family: 'DM Sans', sans-serif;
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            border: none;
+            transition: all .15s;
+            white-space: nowrap;
+        }
+
+        .btn-primary {
+            background: var(--accent);
+            color: #0d0f14;
+        }
+
+        .btn-primary:hover {
+            filter: brightness(1.1);
+            transform: translateY(-1px);
+        }
+
+        .btn-ghost {
+            background: transparent;
+            color: var(--text);
+            border: 1px solid var(--border);
+        }
+
+        .btn-ghost:hover {
+            background: var(--surface2);
+        }
+
+        .btn-danger {
+            background: transparent;
+            color: var(--danger);
+            border: 1px solid var(--danger);
+        }
+
+        .btn-danger:hover {
+            background: var(--danger);
+            color: #fff;
+        }
+
+        .btn-sm {
+            padding: 7px 12px;
+            font-size: 13px;
+        }
+
+        .btn-icon {
+            padding: 8px;
+            border-radius: 8px;
+        }
+
+        input,
+        textarea {
+            background: var(--surface2);
+            border: 1px solid var(--border);
+            color: var(--text);
+            border-radius: var(--radius);
+            padding: 10px 14px;
+            font-family: 'DM Sans', sans-serif;
+            font-size: 14px;
+            width: 100%;
+            transition: border-color .15s;
+            outline: none;
+        }
+
+        input:focus,
+        textarea:focus {
+            border-color: var(--accent);
+        }
+
+        label {
+            font-size: 13px;
+            color: var(--muted);
+            margin-bottom: 4px;
+            display: block;
+        }
+
+        /* ── Screens ── */
+        .screen {
+            display: none;
+        }
+
+        .screen.active {
+            display: flex;
+        }
+
+        /* ── Auth Screen ── */
+        #authScreen {
+            min-height: 100vh;
+            align-items: center;
+            justify-content: center;
+            padding: 24px;
+            background:
+                radial-gradient(ellipse 60% 40% at 70% 20%, rgba(232, 255, 71, 0.07) 0%, transparent 60%),
+                radial-gradient(ellipse 50% 40% at 30% 80%, rgba(71, 217, 255, 0.06) 0%, transparent 60%),
+                var(--bg);
+        }
+
+        .auth-card {
+            width: 100%;
+            max-width: 400px;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            padding: 40px 32px;
+        }
+
+        .auth-logo {
+            font-family: 'Syne', sans-serif;
+            font-size: 28px;
+            font-weight: 800;
+            letter-spacing: -0.5px;
+        }
+
+        .accent-dot {
+            color: var(--accent);
+        }
+
+        /* ── Dashboard Screen ── */
+        #dashScreen {
+            flex-direction: column;
+            min-height: 100vh;
+        }
+
+        .topbar {
+            height: 60px;
+            border-bottom: 1px solid var(--border);
+            background: var(--surface);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 20px;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .choreo-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+            gap: 16px;
+            padding: 24px;
+        }
+
+        .choreo-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 20px;
+            cursor: pointer;
+            transition: border-color .15s, transform .15s;
+        }
+
+        .choreo-card:hover {
+            border-color: var(--accent);
+            transform: translateY(-2px);
+        }
+
+        .choreo-card-new {
+            border-style: dashed;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 120px;
+            gap: 8px;
+            color: var(--muted);
+        }
+
+        .choreo-card-new:hover {
+            color: var(--accent);
+            border-color: var(--accent);
+        }
+
+        /* ── Editor Screen ── */
+        #editorScreen {
+            flex-direction: column;
+            min-height: 100vh;
+        }
+
+        .editor-topbar {
+            height: 56px;
+            border-bottom: 1px solid var(--border);
+            background: var(--surface);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 0 16px;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            flex-shrink: 0;
+        }
+
+        .editor-layout {
+            display: flex;
+            flex: 1;
+            min-height: 0;
+            overflow: hidden;
+        }
+
+        /* ── Sidebar ── */
+        .sidebar {
+            width: 220px;
+            background: var(--surface);
+            border-right: 1px solid var(--border);
+            display: flex;
+            flex-direction: column;
+            overflow-y: auto;
+            flex-shrink: 0;
+        }
+
+        @media (max-width: 640px) {
+            .sidebar {
+                width: 56px;
+            }
+
+            .sidebar .sidebar-label {
+                display: none;
+            }
+
+            .sidebar-section-title {
+                display: none;
+            }
+
+            .sidebar-dancer-name {
+                display: none;
+            }
+        }
+
+        .sidebar-section {
+            padding: 12px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .sidebar-section-title {
+            font-size: 10px;
+            letter-spacing: 1.5px;
+            text-transform: uppercase;
+            color: var(--muted);
+            margin-bottom: 8px;
+        }
+
+        .dancer-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 6px 8px;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: background .1s;
+        }
+
+        .dancer-item:hover {
+            background: var(--surface2);
+        }
+
+        .dancer-item.selected {
+            background: rgba(232, 255, 71, 0.1);
+        }
+
+        .dancer-dot {
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 10px;
+            font-weight: 700;
+            flex-shrink: 0;
+            color: #0d0f14;
+        }
+
+        .dancer-name-text {
+            font-size: 13px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        /* ── Canvas Area ── */
+        .canvas-area {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            background:
+                radial-gradient(ellipse 80% 60% at 50% 50%, rgba(232, 255, 71, 0.03) 0%, transparent 70%),
+                var(--bg);
+        }
+
+        .canvas-container {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+            min-height: 0;
+            overflow: hidden;
+        }
+
+        #stageCanvas {
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            background: var(--surface2);
+            touch-action: none;
+            cursor: default;
+        }
+
+        /* ── Frames bar ── */
+        .frames-bar {
+            height: 64px;
+            background: var(--surface);
+            border-top: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 0 12px;
+            overflow-x: auto;
+            flex-shrink: 0;
+        }
+
+        .frame-chip {
+            min-width: 80px;
+            height: 40px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            border: 1px solid var(--border);
+            background: var(--surface2);
+            flex-shrink: 0;
+            transition: all .1s;
+            gap: 4px;
+            padding: 0 10px;
+            white-space: nowrap;
+        }
+
+        .frame-chip:hover {
+            border-color: var(--accent2);
+            color: var(--accent2);
+        }
+
+        .frame-chip.active {
+            background: var(--accent);
+            color: #0d0f14;
+            border-color: var(--accent);
+        }
+
+        .frame-chip-add {
+            min-width: 40px;
+            width: 40px;
+            border-style: dashed;
+            color: var(--muted);
+        }
+
+        .frame-chip-add:hover {
+            color: var(--accent);
+            border-color: var(--accent);
+        }
+
+        /* ── Audio bar ── */
+        .audio-bar {
+            padding: 8px 12px;
+            border-top: 1px solid var(--border);
+            background: var(--surface);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-shrink: 0;
+        }
+
+        .audio-bar audio {
+            flex: 1;
+            height: 32px;
+            accent-color: var(--accent);
+        }
+
+        @media (max-width: 480px) {
+            .audio-bar {
+                flex-wrap: wrap;
+            }
+        }
+
+        /* ── Modals ── */
+        .modal-backdrop {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.7);
+            backdrop-filter: blur(4px);
+            z-index: 200;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+        }
+
+        .modal-backdrop.open {
+            display: flex;
+        }
+
+        .modal {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 28px 24px;
+            width: 100%;
+            max-width: 380px;
+        }
+
+        .modal h3 {
+            font-family: 'Syne', sans-serif;
+            font-size: 18px;
+            font-weight: 700;
+            margin-bottom: 16px;
+        }
+
+        /* ── Toast ── */
+        #toast {
+            position: fixed;
+            bottom: 24px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: var(--surface2);
+            border: 1px solid var(--border);
+            color: var(--text);
+            padding: 10px 20px;
+            border-radius: 100px;
+            font-size: 13px;
+            z-index: 999;
+            opacity: 0;
+            transition: opacity .3s;
+            pointer-events: none;
+            white-space: nowrap;
+        }
+
+        #toast.show {
+            opacity: 1;
+        }
+
+        /* ── Ghost trail ── */
+        .ghost-trail {
+            opacity: 0.25;
+        }
+
+        /* ── Toolbar ── */
+        .tool-group {
+            display: flex;
+            gap: 4px;
+            background: var(--surface2);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 3px;
+        }
+
+        .tool-btn {
+            padding: 6px;
+            border-radius: 6px;
+            cursor: pointer;
+            color: var(--muted);
+            transition: all .1s;
+            border: none;
+            background: transparent;
+        }
+
+        .tool-btn:hover {
+            color: var(--text);
+            background: var(--border);
+        }
+
+        .tool-btn.active {
+            background: var(--accent);
+            color: #0d0f14;
+        }
+
+        /* ── Loader ── */
+        #loader {
+            position: fixed;
+            inset: 0;
+            background: var(--bg);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 9999;
+            font-family: 'Syne', sans-serif;
+            font-size: 24px;
+            font-weight: 800;
+        }
+
+        .loader-dot {
+            display: inline-block;
+            animation: pulse 1s infinite;
+            color: var(--accent);
+        }
+
+        @keyframes pulse {
+
+            0%,
+            100% {
+                opacity: 1
+            }
+
+            50% {
+                opacity: 0.3
+            }
+        }
+
+        /* ── Responsive canvas resize ── */
+        #stageCanvas {
+            display: block;
+        }
+    </style>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        accent: '#e8ff47',
+                        accent2: '#47d9ff',
+                        danger: '#ff4f6d',
+                        surface: '#161920',
+                        surface2: '#1e2229',
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+
+<body>
+
+    <!-- ─────────────── LOADER ─────────────── -->
+    <div id="loader">STAGE<span class="loader-dot">.</span></div>
+
+    <!-- ─────────────── TOAST ─────────────── -->
+    <div id="toast"></div>
+
+    <!-- ══════════════════════════════════════════
+     AUTH SCREEN
+══════════════════════════════════════════ -->
+    <div id="authScreen" class="screen">
+        <div class="auth-card">
+            <div class="auth-logo mb-1">STAGE<span class="accent-dot">.</span>MGR</div>
+            <p style="color:var(--muted);font-size:13px;margin-bottom:28px;">Organiza tus coreografías en el espacio.
+            </p>
+
+            <!-- Tabs -->
+            <div
+                style="display:flex;gap:0;margin-bottom:24px;border:1px solid var(--border);border-radius:10px;overflow:hidden;">
+                <button id="tabLogin" onclick="switchAuthTab('login')"
+                    style="flex:1;padding:9px;font-size:13px;font-weight:600;cursor:pointer;border:none;transition:all .15s;background:var(--accent);color:#0d0f14;">
+                    Iniciar Sesión
+                </button>
+                <button id="tabReg" onclick="switchAuthTab('register')"
+                    style="flex:1;padding:9px;font-size:13px;font-weight:600;cursor:pointer;border:none;transition:all .15s;background:transparent;color:var(--muted);">
+                    Registrarse
+                </button>
+            </div>
+
+            <div id="loginForm">
+                <div style="margin-bottom:14px;">
+                    <label>Email</label>
+                    <input type="email" id="loginEmail" placeholder="tu@email.com" />
+                </div>
+                <div style="margin-bottom:20px;">
+                    <label>Contraseña</label>
+                    <input type="password" id="loginPass" placeholder="••••••••" />
+                </div>
+                <button class="btn btn-primary w-full" style="width:100%;justify-content:center;"
+                    onclick="doLogin()">Entrar →</button>
+            </div>
+
+            <div id="registerForm" style="display:none;">
+                <div style="margin-bottom:14px;">
+                    <label>Nombre</label>
+                    <input type="text" id="regName" placeholder="Tu nombre" />
+                </div>
+                <div style="margin-bottom:14px;">
+                    <label>Email</label>
+                    <input type="email" id="regEmail" placeholder="tu@email.com" />
+                </div>
+                <div style="margin-bottom:20px;">
+                    <label>Contraseña</label>
+                    <input type="password" id="regPass" placeholder="Mín. 6 caracteres" />
+                </div>
+                <button class="btn btn-primary" style="width:100%;justify-content:center;" onclick="doRegister()">Crear
+                    cuenta →</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ══════════════════════════════════════════
+     DASHBOARD SCREEN
+══════════════════════════════════════════ -->
+    <div id="dashScreen" class="screen" style="flex-direction:column;min-height:100vh;">
+        <div class="topbar">
+            <div class="auth-logo" style="font-size:20px;">STAGE<span class="accent-dot">.</span>MGR</div>
+            <div style="display:flex;align-items:center;gap:10px;">
+                <span id="userLabel" style="font-size:13px;color:var(--muted);"></span>
+                <button class="btn btn-primary btn-sm"
+                    onclick="document.getElementById('newChoreoName').value = ''; openModal('modalNewChoreo');">
+                    <i data-lucide="plus" style="width:14px;height:14px;"></i>
+                    <span class="sidebar-label">Nueva</span>
+                </button>
+                <button class="btn btn-ghost btn-sm" onclick="doLogout()">
+                    <i data-lucide="log-out" style="width:14px;height:14px;"></i>
+                    <span class="sidebar-label">Salir</span>
+                </button>
+            </div>
+        </div>
+
+        <div style="padding:24px 24px 8px;">
+            <h2 style="font-size:22px;font-weight:800;font-family:'Syne',sans-serif;">Mis Coreografías</h2>
+            <p style="font-size:13px;color:var(--muted);margin-top:2px;">Selecciona o crea una nueva para empezar.</p>
+        </div>
+
+        <div class="choreo-grid" id="choreoGrid">
+            <!-- Cards inserted by JS -->
+        </div>
+    </div>
+
+    <!-- ══════════════════════════════════════════
+     EDITOR SCREEN
+══════════════════════════════════════════ -->
+    <div id="editorScreen" class="screen" style="flex-direction:column;min-height:100vh;">
+
+        <!-- Top bar -->
+        <div class="editor-topbar">
+            <button class="btn btn-ghost btn-sm btn-icon" onclick="goToDash()">
+                <i data-lucide="arrow-left" style="width:16px;height:16px;"></i>
+            </button>
+            <span id="editorTitle"
+                style="font-family:'Syne',sans-serif;font-size:16px;font-weight:700;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;"></span>
+
+            <!-- Toolbar -->
+            <div class="tool-group">
+                <button class="tool-btn active" id="toolMove" title="Mover bailarín" onclick="setTool('move')">
+                    <i data-lucide="hand" style="width:16px;height:16px;"></i>
+                </button>
+                <button class="tool-btn" id="toolAdd" title="Añadir bailarín" onclick="setTool('add')">
+                    <i data-lucide="user-plus" style="width:16px;height:16px;"></i>
+                </button>
+                <button class="tool-btn" id="toolDelete" title="Eliminar bailarín" onclick="setTool('delete')">
+                    <i data-lucide="user-minus" style="width:16px;height:16px;"></i>
+                </button>
+            </div>
+
+            <button class="btn btn-primary btn-sm" onclick="saveChoreography()" style="margin-left:6px;">
+                <i data-lucide="save" style="width:14px;height:14px;"></i>
+                <span class="sidebar-label">Guardar</span>
+            </button>
+        </div>
+
+        <!-- Main layout -->
+        <div class="editor-layout" style="flex:1;min-height:0;">
+
+            <!-- Sidebar: dancers -->
+            <div class="sidebar" id="editorSidebar">
+                <div class="sidebar-section">
+                    <div class="sidebar-section-title">Bailarines</div>
+                    <div id="dancerList" style="display:flex;flex-direction:column;gap:4px;"></div>
+                    <button class="btn btn-ghost btn-sm" style="width:100%;margin-top:8px;justify-content:center;"
+                        onclick="addDancerPrompt()">
+                        <i data-lucide="plus" style="width:14px;height:14px;"></i>
+                        <span class="sidebar-label">Añadir</span>
+                    </button>
+                </div>
+                <div class="sidebar-section" style="flex:1;">
+                    <div class="sidebar-section-title sidebar-label">Info</div>
+                    <div id="selectedInfo" style="font-size:12px;color:var(--muted);line-height:1.6;"></div>
+                </div>
+            </div>
+
+            <!-- Canvas -->
+            <div class="canvas-area">
+                <div class="canvas-container" id="canvasContainer">
+                    <canvas id="stageCanvas"></canvas>
+                </div>
+
+                <!-- Audio bar -->
+                <div class="audio-bar">
+                    <i data-lucide="music" style="width:16px;height:16px;color:var(--muted);flex-shrink:0;"></i>
+                    <input type="file" id="audioInput" accept=".mp3,.wav,.ogg,.m4a" style="display:none;"
+                        onchange="loadAudio(event)" />
+                    <button class="btn btn-ghost btn-sm" onclick="document.getElementById('audioInput').click()">
+                        <i data-lucide="upload" style="width:13px;height:13px;"></i>
+                        <span>Audio</span>
+                    </button>
+                    <audio id="audioPlayer" controls style="flex:1;height:32px;min-width:0;"></audio>
+                </div>
+
+                <!-- Frames bar -->
+                <div class="frames-bar" id="framesBar">
+                    <!-- Frame chips inserted by JS -->
+                    <button class="frame-chip frame-chip-add" onclick="addFrame()" title="Nueva posición">
+                        <i data-lucide="plus" style="width:14px;height:14px;"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ══════════════════════════════════════════
+     MODALS
+══════════════════════════════════════════ -->
+
+    <!-- New Choreography -->
+    <div class="modal-backdrop" id="modalNewChoreo">
+        <div class="modal">
+            <h3>Nueva Coreografía</h3>
+            <div style="margin-bottom:16px;">
+                <label>Nombre</label>
+                <input type="text" id="newChoreoName" placeholder="Ej: Intro Acto 1" />
+            </div>
+            <div style="display:flex;gap:8px;justify-content:flex-end;">
+                <button class="btn btn-ghost btn-sm" onclick="closeModal('modalNewChoreo')">Cancelar</button>
+                <button class="btn btn-primary btn-sm" id="btnCreateChoreo">Crear</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Rename Dancer -->
+    <div class="modal-backdrop" id="modalDancerName">
+        <div class="modal">
+            <h3 id="modalDancerTitle">Nombre del Bailarín</h3>
+            <div style="margin-bottom:16px;">
+                <label>Nombre</label>
+                <input type="text" id="dancerNameInput" placeholder="Ej: Ana" />
+            </div>
+            <div style="display:flex;gap:8px;justify-content:flex-end;">
+                <button class="btn btn-ghost btn-sm" onclick="closeModal('modalDancerName')">Cancelar</button>
+                <button class="btn btn-primary btn-sm" id="dancerNameConfirmBtn"
+                    onclick="confirmDancerName()">Confirmar</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Edit Choreo -->
+    <div class="modal-backdrop" id="modalEditChoreo">
+        <div class="modal">
+            <h3>Editar Coreografía</h3>
+            <div style="margin-bottom:16px;">
+                <label>Nombre</label>
+                <input type="text" id="editChoreoName" placeholder="Nombre" />
+            </div>
+            <div style="display:flex;gap:8px;justify-content:flex-end;">
+                <button class="btn btn-ghost btn-sm" onclick="closeModal('modalEditChoreo')">Cancelar</button>
+                <button class="btn btn-primary btn-sm" onclick="confirmEditChoreo()">Guardar</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ══════════════════════════════════════════
+     FIREBASE + APP LOGIC
+══════════════════════════════════════════ -->
+
+    <!-- Firebase SDKs (compat) -->
+    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+
+    <script>
+        /* ═══════════════════════════════════════════════════════════
+           FIREBASE CONFIG — pega aquí tu configuración
+        ═══════════════════════════════════════════════════════════ */
+        const firebaseConfig = {
+            apiKey: "AIzaSyAM2wNVaSANoIm0a8-ZL472N1LhnptBY7U",
+            authDomain: "coreografias-a348e.firebaseapp.com",
+            projectId: "coreografias-a348e",
+            storageBucket: "coreografias-a348e.firebasestorage.app",
+            messagingSenderId: "87452151881",
+            appId: "1:87452151881:web:8d5db1827d9c7418174f98",
+            measurementId: "G-TSHE23XHD5",
+            // ► IMPRESCINDIBLE para Realtime Database:
+            databaseURL: "https://coreografias-a348e-default-rtdb.europe-west1.firebasedatabase.app"
+        };
+
+        firebase.initializeApp(firebaseConfig);
+        const auth = firebase.auth();
+        const db = firebase.database();
+
+        /* ═══════════════════════════════════════════════════════════
+           GLOBAL STATE
+        ═══════════════════════════════════════════════════════════ */
+        let currentUser = null;
+        let choreographies = {};         // { id: { name, dancers, frames } }
+        let currentChoreoId = null;
+        let currentFrameIdx = 0;
+        let selectedDancerId = null;
+        let activeTool = 'move';       // 'move' | 'add' | 'delete'
+        let pendingDancerCb = null;      // callback for dancer-name modal
+        let editChoreoId = null;
+
+        // Canvas
+        let canvas, ctx;
+        let GRID_COLS = 20;
+        let GRID_ROWS = 14;
+        let cellW, cellH;
+        let isDragging = false;
+        let dragDancerId = null;
+        let dragOffX = 0, dragOffY = 0;
+        let showGhosts = true;           // show previous-frame ghost
+
+        // Dancer colours palette
+        const PALETTE = [
+            '#e8ff47', '#47d9ff', '#ff4f6d', '#b47cff', '#47ffb4',
+            '#ff9f47', '#ff47e8', '#7cffb4', '#ff7c9f', '#a0e8ff'
+        ];
+
+        /* ═══════════════════════════════════════════════════════════
+           HELPERS
+        ═══════════════════════════════════════════════════════════ */
+        function toast(msg, dur = 2200) {
+            const t = document.getElementById('toast');
+            t.textContent = msg; t.classList.add('show');
+            setTimeout(() => t.classList.remove('show'), dur);
+        }
+        function showScreen(id) {
+            document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+            document.getElementById(id).classList.add('active');
+        }
+        function openModal(id) { document.getElementById(id).classList.add('open'); }
+        function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+
+        function uid() {
+            return Math.random().toString(36).slice(2, 9) + Date.now().toString(36);
+        }
+
+        /* ═══════════════════════════════════════════════════════════
+           AUTH
+        ═══════════════════════════════════════════════════════════ */
+        function switchAuthTab(tab) {
+            const isLogin = tab === 'login';
+            document.getElementById('loginForm').style.display = isLogin ? 'block' : 'none';
+            document.getElementById('registerForm').style.display = isLogin ? 'none' : 'block';
+            document.getElementById('tabLogin').style.background = isLogin ? 'var(--accent)' : 'transparent';
+            document.getElementById('tabLogin').style.color = isLogin ? '#0d0f14' : 'var(--muted)';
+            document.getElementById('tabReg').style.background = isLogin ? 'transparent' : 'var(--accent)';
+            document.getElementById('tabReg').style.color = isLogin ? 'var(--muted)' : '#0d0f14';
+        }
+
+        function doLogin() {
+            const email = document.getElementById('loginEmail').value.trim();
+            const pass = document.getElementById('loginPass').value;
+            if (!email || !pass) { toast('Completa todos los campos'); return; }
+            auth.signInWithEmailAndPassword(email, pass)
+                .catch(e => toast('Error: ' + e.message));
+        }
+
+        function doRegister() {
+            const name = document.getElementById('regName').value.trim();
+            const email = document.getElementById('regEmail').value.trim();
+            const pass = document.getElementById('regPass').value;
+            if (!name || !email || !pass) { toast('Completa todos los campos'); return; }
+            auth.createUserWithEmailAndPassword(email, pass)
+                .then(cred => cred.user.updateProfile({ displayName: name }))
+                .catch(e => toast('Error: ' + e.message));
+        }
+
+        function doLogout() {
+            auth.signOut();
+        }
+
+        // Auth state listener
+        auth.onAuthStateChanged(user => {
+            document.getElementById('loader').style.display = 'none';
+            if (user) {
+                currentUser = user;
+                document.getElementById('userLabel').textContent = user.displayName || user.email;
+                loadChoreographies();
+                showScreen('dashScreen');
+            } else {
+                currentUser = null;
+                showScreen('authScreen');
+            }
+            lucide.createIcons();
+        });
+
+        /* ═══════════════════════════════════════════════════════════
+           FIREBASE REALTIME DATABASE — Coreografías
+        ═══════════════════════════════════════════════════════════ */
+
+        /** Referencia base para el usuario actual */
+        function userRef() {
+            return db.ref('users/' + currentUser.uid + '/choreographies');
+        }
+
+        /** Carga todas las coreografías del usuario en tiempo real */
+        function loadChoreographies() {
+            userRef().on('value', snapshot => {
+                const data = snapshot.val() || {};
+                // Asegurar estructura: dancers y frames siempre deben ser objetos
+                Object.entries(data).forEach(([id, c]) => {
+                    if (!c.dancers || typeof c.dancers !== 'object') c.dancers = {};
+                    // Limpiar cualquier clave legacy de placeholder
+                    delete c.dancers._placeholder;
+                    delete c.dancers._init;
+                    if (!c.frames || typeof c.frames !== 'object') c.frames = {};
+                    Object.values(c.frames).forEach(f => {
+                        if (!f.positions || typeof f.positions !== 'object') f.positions = {};
+                        delete f.positions._placeholder;
+                        delete f.positions._init;
+                    });
+                });
+                choreographies = data;
+                console.log('[loadChoreographies] Datos cargados:', Object.keys(choreographies).length, 'coreografías');
+                renderDashboard();
+            });
+        }
+
+        /** Guarda la coreografía actualmente abierta en RTDB */
+        function saveChoreography() {
+            if (!currentChoreoId) return;
+            const c = choreographies[currentChoreoId];
+            if (!c) return;
+            userRef().child(currentChoreoId).set(c)
+                .then(() => toast('💾 Guardado'))
+                .catch(e => toast('Error guardando: ' + e.message));
+        }
+
+        /* ═══════════════════════════════════════════════════════════
+           DASHBOARD
+        ═══════════════════════════════════════════════════════════ */
+        function renderDashboard() {
+            const grid = document.getElementById('choreoGrid');
+            grid.innerHTML = '';
+
+            // "New" card
+            const newCard = document.createElement('div');
+            newCard.className = 'choreo-card choreo-card-new';
+            newCard.innerHTML = `
+    <i data-lucide="plus-circle" style="width:32px;height:32px;"></i>
+    <span style="font-size:14px;font-weight:600;">Nueva Coreografía</span>
+  `;
+            newCard.onclick = () => {
+                document.getElementById('newChoreoName').value = '';
+                openModal('modalNewChoreo');
+            };
+            grid.appendChild(newCard);
+
+            // Existing cards
+            Object.entries(choreographies).forEach(([id, c]) => {
+                const card = document.createElement('div');
+                card.className = 'choreo-card';
+                const nFrames = c.frames ? Object.keys(c.frames).length : 0;
+                const nDancers = c.dancers ? Object.keys(c.dancers).length : 0;
+                card.innerHTML = `
+      <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:8px;">
+        <div>
+          <div style="font-family:'Syne',sans-serif;font-size:16px;font-weight:700;margin-bottom:4px;">${escHtml(c.name)}</div>
+          <div style="font-size:12px;color:var(--muted);">${nDancers} bailarín${nDancers !== 1 ? 'es' : ''} · ${nFrames} posición${nFrames !== 1 ? 'es' : ''}</div>
+        </div>
+        <div style="display:flex;gap:4px;flex-shrink:0;">
+          <button class="btn btn-ghost btn-icon btn-sm" title="Editar nombre" onclick="event.stopPropagation();editChoreoPrompt('${id}')">
+            <i data-lucide="pencil" style="width:14px;height:14px;"></i>
+          </button>
+          <button class="btn btn-danger btn-icon btn-sm" title="Borrar" onclick="event.stopPropagation();deleteChoreo('${id}')">
+            <i data-lucide="trash-2" style="width:14px;height:14px;"></i>
+          </button>
+        </div>
+      </div>
+    `;
+                card.onclick = () => openEditor(id);
+                grid.appendChild(card);
+            });
+
+            lucide.createIcons();
+        }
+
+        function escHtml(s) {
+            return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+        }
+
+        function createChoreo() {
+            var btn = document.getElementById('btnCreateChoreo');
+            var nameInput = document.getElementById('newChoreoName');
+            var name = nameInput ? nameInput.value.trim() : '';
+
+            console.log('[createChoreo] ▶ Iniciando. Nombre:', name);
+
+            // ── Validaciones ──
+            if (!name) {
+                toast('Escribe un nombre');
+                return;
+            }
+            if (!currentUser) {
+                toast('Error: no has iniciado sesión');
+                console.error('[createChoreo] currentUser es null');
+                return;
+            }
+
+            // ── Deshabilitar botón ──
+            if (btn) {
+                btn.disabled = true;
+                btn.textContent = 'Creando...';
+            }
+
+            var id = uid();
+            var firstFrameId = uid();
+
+            // Objeto limpio — sin _placeholder ni _init.
+            // Firebase eliminará las claves con valor {} al guardar;
+            // loadChoreographies ya inicializa dancers/frames a {} al leer.
+            var choreo = {
+                name: name,
+                createdAt: Date.now()
+            };
+            // Solo incluir frames con su nombre; positions vacío se omite
+            // para evitar problemas con Firebase borrando objetos vacíos.
+            var frames = {};
+            frames[firstFrameId] = { name: 'Posición 1' };
+            choreo.frames = frames;
+
+            var refPath = 'users/' + currentUser.uid + '/choreographies/' + id;
+            console.log('[createChoreo] Escribiendo en:', refPath);
+            console.log('[createChoreo] Datos:', JSON.stringify(choreo));
+
+            // ── Función para restaurar el botón ──
+            function restoreBtn() {
+                if (btn) {
+                    btn.disabled = false;
+                    btn.textContent = 'Crear';
+                }
+            }
+
+            // ── Timeout de seguridad (8 s) ──
+            var timedOut = false;
+            var timeoutId = setTimeout(function () {
+                timedOut = true;
+                console.error('[createChoreo] ⏱ Timeout: la escritura no respondió en 8 s');
+                restoreBtn();
+                toast('⏱ Tiempo de espera agotado. Revisa tu conexión e intenta de nuevo.');
+            }, 8000);
+
+            // ── Escritura en Firebase ──
+            userRef().child(id).set(choreo)
+                .then(function () {
+                    // Si el timeout ya se disparó, no hacemos nada
+                    if (timedOut) return;
+                    clearTimeout(timeoutId);
+
+                    console.log('[createChoreo] ✅ Firebase OK');
+
+                    // Inyectar directamente en memoria — sin lectura adicional.
+                    // loadChoreographies (listener on 'value') sincronizará después.
+                    choreographies[id] = {
+                        name: name,
+                        createdAt: choreo.createdAt,
+                        dancers: {},
+                        frames: {}
+                    };
+                    choreographies[id].frames[firstFrameId] = {
+                        name: 'Posición 1',
+                        positions: {}
+                    };
+
+                    closeModal('modalNewChoreo');
+                    restoreBtn();
+                    toast('✅ Coreografía creada');
+                    openEditor(id);
+                })
+                .catch(function (e) {
+                    if (timedOut) return;
+                    clearTimeout(timeoutId);
+
+                    console.error('[createChoreo] ❌ Firebase ERROR:', e);
+                    restoreBtn();
+                    toast('❌ Error Firebase: ' + e.message);
+                });
+        }
+
+        function deleteChoreo(id) {
+            if (!confirm(`¿Borrar "${choreographies[id]?.name}"? Esta acción no se puede deshacer.`)) return;
+            userRef().child(id).remove().then(() => toast('🗑 Eliminada'));
+        }
+
+        function editChoreoPrompt(id) {
+            editChoreoId = id;
+            document.getElementById('editChoreoName').value = choreographies[id]?.name || '';
+            openModal('modalEditChoreo');
+        }
+
+        function confirmEditChoreo() {
+            const name = document.getElementById('editChoreoName').value.trim();
+            if (!name) { toast('Escribe un nombre'); return; }
+            userRef().child(editChoreoId + '/name').set(name).then(() => {
+                closeModal('modalEditChoreo');
+                toast('✏️ Nombre actualizado');
+            });
+        }
+
+        function goToDash() {
+            saveChoreography();
+            cleanupEditorEvents();
+            showScreen('dashScreen');
+            lucide.createIcons();
+        }
+
+        /* ═══════════════════════════════════════════════════════════
+           EDITOR — Apertura
+        ═══════════════════════════════════════════════════════════ */
+        function cleanupEditorEvents() {
+            if (!canvas) return;
+            canvas.removeEventListener('mousedown', onPointerDown);
+            canvas.removeEventListener('mousemove', onPointerMove);
+            canvas.removeEventListener('mouseup', onPointerUp);
+            canvas.removeEventListener('touchstart', onTouchStart);
+            canvas.removeEventListener('touchmove', onTouchMove);
+            canvas.removeEventListener('touchend', onTouchEnd);
+        }
+
+        function openEditor(id) {
+            console.log('[openEditor] Abriendo coreografía:', id);
+
+            // Verificar que los datos existen
+            const c = choreographies[id];
+            if (!c) {
+                console.error('[openEditor] ❌ choreographies[' + id + '] no existe');
+                toast('Error: datos no disponibles. Intenta de nuevo.');
+                return;
+            }
+
+            currentChoreoId = id;
+            currentFrameIdx = 0;
+            selectedDancerId = null;
+            activeTool = 'move';
+            showScreen('editorScreen');
+
+            document.getElementById('editorTitle').textContent = c.name || 'Sin nombre';
+
+            // Asegurar estructura de datos completa
+            if (!c.dancers || typeof c.dancers !== 'object') c.dancers = {};
+            // Limpiar placeholder de Firebase
+            delete c.dancers._placeholder;
+
+            if (!c.frames || typeof c.frames !== 'object' || Object.keys(c.frames).length === 0) {
+                c.frames = { [uid()]: { name: 'Posición 1', positions: {} } };
+            }
+
+            // Asegurar que cada frame tenga positions
+            Object.values(c.frames).forEach(frame => {
+                if (!frame.positions || typeof frame.positions !== 'object') frame.positions = {};
+                delete frame.positions._placeholder;
+            });
+
+            // Limpiar event listeners anteriores
+            cleanupEditorEvents();
+
+            // Init canvas
+            canvas = document.getElementById('stageCanvas');
+            ctx = canvas.getContext('2d');
+            sizeCanvas();
+
+            // Canvas events (frescos, sin duplicados)
+            canvas.addEventListener('mousedown', onPointerDown);
+            canvas.addEventListener('mousemove', onPointerMove);
+            canvas.addEventListener('mouseup', onPointerUp);
+            canvas.addEventListener('touchstart', onTouchStart, { passive: false });
+            canvas.addEventListener('touchmove', onTouchMove, { passive: false });
+            canvas.addEventListener('touchend', onTouchEnd);
+
+            renderFramesBar();
+            renderDancerList();
+            renderCanvas();
+            setTool('move');
+            lucide.createIcons();
+
+            console.log('[openEditor] ✅ Editor abierto correctamente');
+        }
+
+        /* ═══════════════════════════════════════════════════════════
+           CANVAS — Layout & Drawing
+        ═══════════════════════════════════════════════════════════ */
+        function sizeCanvas() {
+            const container = document.getElementById('canvasContainer');
+            const maxW = container.clientWidth - 32;
+            const maxH = container.clientHeight - 32;
+            const aspect = GRID_COLS / GRID_ROWS;
+            let w = maxW, h = w / aspect;
+            if (h > maxH) { h = maxH; w = h * aspect; }
+            canvas.width = Math.floor(w);
+            canvas.height = Math.floor(h);
+            cellW = canvas.width / GRID_COLS;
+            cellH = canvas.height / GRID_ROWS;
+            renderCanvas();
+        }
+
+        /** Convierte coordenadas de pixel → grid (col, row) */
+        function pixToGrid(px, py) {
+            return {
+                col: Math.max(0, Math.min(GRID_COLS - 1, Math.floor(px / cellW))),
+                row: Math.max(0, Math.min(GRID_ROWS - 1, Math.floor(py / cellH)))
+            };
+        }
+
+        /** Centro en píxeles de una celda */
+        function gridToCenter(col, row) {
+            return { x: col * cellW + cellW / 2, y: row * cellH + cellH / 2 };
+        }
+
+        function renderCanvas() {
+            if (!canvas || !ctx) return;
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            const c = choreographies[currentChoreoId];
+            if (!c) return;
+            const frameIds = Object.keys(c.frames || {});
+            const frameId = frameIds[currentFrameIdx];
+            const frame = c.frames[frameId] || {};
+            const positions = frame.positions || {};
+
+            // ── Draw grid ──
+            ctx.strokeStyle = 'rgba(255,255,255,0.05)';
+            ctx.lineWidth = 0.5;
+            for (let col = 1; col < GRID_COLS; col++) {
+                ctx.beginPath();
+                ctx.moveTo(col * cellW, 0);
+                ctx.lineTo(col * cellW, canvas.height);
+                ctx.stroke();
+            }
+            for (let row = 1; row < GRID_ROWS; row++) {
+                ctx.beginPath();
+                ctx.moveTo(0, row * cellH);
+                ctx.lineTo(canvas.width, row * cellH);
+                ctx.stroke();
+            }
+
+            // Stage border
+            ctx.strokeStyle = 'rgba(255,255,255,0.12)';
+            ctx.lineWidth = 1;
+            ctx.strokeRect(0, 0, canvas.width, canvas.height);
+
+            // Center cross
+            ctx.strokeStyle = 'rgba(255,255,255,0.08)';
+            ctx.setLineDash([4, 6]);
+            ctx.beginPath();
+            ctx.moveTo(canvas.width / 2, 0); ctx.lineTo(canvas.width / 2, canvas.height);
+            ctx.moveTo(0, canvas.height / 2); ctx.lineTo(canvas.width, canvas.height / 2);
+            ctx.stroke();
+            ctx.setLineDash([]);
+
+            // ── Ghost trails from previous frame ──
+            if (showGhosts && currentFrameIdx > 0) {
+                const prevFrameId = frameIds[currentFrameIdx - 1];
+                const prevPositions = c.frames[prevFrameId]?.positions || {};
+                const dancers = c.dancers || {};
+
+                // Draw ghost lines (trajectory arrows)
+                Object.entries(dancers).forEach(([did, dancer]) => {
+                    const prev = prevPositions[did];
+                    const curr = positions[did];
+                    if (prev && curr && (prev.col !== curr.col || prev.row !== curr.row)) {
+                        const from = gridToCenter(prev.col, prev.row);
+                        const to = gridToCenter(curr.col, curr.row);
+                        ctx.strokeStyle = dancer.color + '44';
+                        ctx.lineWidth = 1.5;
+                        ctx.setLineDash([4, 5]);
+                        ctx.beginPath(); ctx.moveTo(from.x, from.y); ctx.lineTo(to.x, to.y); ctx.stroke();
+                        ctx.setLineDash([]);
+                        // Arrowhead
+                        const angle = Math.atan2(to.y - from.y, to.x - from.x);
+                        const aLen = 7;
+                        ctx.fillStyle = dancer.color + '66';
+                        ctx.beginPath();
+                        ctx.moveTo(to.x, to.y);
+                        ctx.lineTo(to.x - aLen * Math.cos(angle - 0.4), to.y - aLen * Math.sin(angle - 0.4));
+                        ctx.lineTo(to.x - aLen * Math.cos(angle + 0.4), to.y - aLen * Math.sin(angle + 0.4));
+                        ctx.closePath(); ctx.fill();
+                    }
+                });
+
+                // Draw ghost dots
+                Object.entries(dancers).forEach(([did, dancer]) => {
+                    const pos = prevPositions[did];
+                    if (!pos) return;
+                    const { x, y } = gridToCenter(pos.col, pos.row);
+                    const r = Math.max(cellW, cellH) * 0.32;
+                    ctx.globalAlpha = 0.2;
+                    ctx.fillStyle = dancer.color;
+                    ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill();
+                    ctx.globalAlpha = 1;
+                });
+            }
+
+            // ── Draw current dancers ──
+            const dancers = c.dancers || {};
+            Object.entries(dancers).forEach(([did, dancer]) => {
+                const pos = positions[did];
+                if (!pos) return;
+                const { x, y } = gridToCenter(pos.col, pos.row);
+                const r = Math.max(cellW, cellH) * 0.38;
+
+                const isSelected = did === selectedDancerId;
+                const isDragged = did === dragDancerId;
+
+                // Glow for selected
+                if (isSelected) {
+                    ctx.shadowColor = dancer.color;
+                    ctx.shadowBlur = 18;
+                }
+
+                // Circle
+                ctx.fillStyle = dancer.color;
+                ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2);
+                if (isDragged) { ctx.globalAlpha = 0.6; }
+                ctx.fill();
+                ctx.globalAlpha = 1;
+                ctx.shadowBlur = 0;
+
+                // Selection ring
+                if (isSelected) {
+                    ctx.strokeStyle = '#fff';
+                    ctx.lineWidth = 2;
+                    ctx.beginPath(); ctx.arc(x, y, r + 3, 0, Math.PI * 2); ctx.stroke();
+                }
+
+                // Name label
+                const label = dancer.name || '?';
+                ctx.fillStyle = '#0d0f14';
+                ctx.font = `bold ${Math.max(9, r * 0.8)}px 'DM Sans', sans-serif`;
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                ctx.fillText(label.length > 3 ? label.slice(0, 3) : label, x, y);
+            });
+        }
+
+        /* ═══════════════════════════════════════════════════════════
+           CANVAS — Pointer Events
+        ═══════════════════════════════════════════════════════════ */
+        function getCanvasXY(e) {
+            const rect = canvas.getBoundingClientRect();
+            const scaleX = canvas.width / rect.width;
+            const scaleY = canvas.height / rect.height;
+            return {
+                x: (e.clientX - rect.left) * scaleX,
+                y: (e.clientY - rect.top) * scaleY
+            };
+        }
+
+        function onPointerDown(e) {
+            const { x, y } = getCanvasXY(e);
+            handleDown(x, y);
+        }
+        function onTouchStart(e) {
+            e.preventDefault();
+            const t = e.touches[0];
+            const { x, y } = getCanvasXY(t);
+            handleDown(x, y);
+        }
+
+        function handleDown(x, y) {
+            const c = choreographies[currentChoreoId];
+            if (!c) return;
+            const frameIds = Object.keys(c.frames || {});
+            const frameId = frameIds[currentFrameIdx];
+            const positions = c.frames[frameId].positions || {};
+            const dancers = c.dancers || {};
+
+            if (activeTool === 'move' || activeTool === 'delete') {
+                // Find dancer under cursor
+                const did = findDancerAt(x, y, positions);
+                if (did) {
+                    selectedDancerId = did;
+                    if (activeTool === 'delete') {
+                        removeDancerFromFrame(did);
+                        renderDancerList();
+                        renderCanvas();
+                        return;
+                    }
+                    isDragging = true;
+                    dragDancerId = did;
+                    const pos = positions[did];
+                    const center = gridToCenter(pos.col, pos.row);
+                    dragOffX = x - center.x;
+                    dragOffY = y - center.y;
+                } else {
+                    selectedDancerId = null;
+                }
+                renderDancerList();
+                renderCanvas();
+                updateSelectedInfo();
+
+            } else if (activeTool === 'add') {
+                const grid = pixToGrid(x, y);
+                // Add dancer to this position
+                addDancerAtGrid(grid.col, grid.row);
+            }
+        }
+
+        function onPointerMove(e) {
+            if (!isDragging) return;
+            const { x, y } = getCanvasXY(e);
+            handleMove(x, y);
+        }
+        function onTouchMove(e) {
+            if (!isDragging) return;
+            e.preventDefault();
+            const { x, y } = getCanvasXY(e.touches[0]);
+            handleMove(x, y);
+        }
+
+        function handleMove(x, y) {
+            if (!isDragging || !dragDancerId) return;
+            const c = choreographies[currentChoreoId];
+            const frameIds = Object.keys(c.frames || {});
+            const frameId = frameIds[currentFrameIdx];
+            const frame = c.frames[frameId];
+
+            const grid = pixToGrid(x - dragOffX + cellW / 2, y - dragOffY + cellH / 2);
+            if (!frame.positions) frame.positions = {};
+            frame.positions[dragDancerId] = { col: grid.col, row: grid.row };
+            renderCanvas();
+        }
+
+        function onPointerUp() { isDragging = false; dragDancerId = null; }
+        function onTouchEnd() { isDragging = false; dragDancerId = null; }
+
+        function findDancerAt(px, py, positions) {
+            const r = Math.max(cellW, cellH) * 0.38;
+            for (const [did, pos] of Object.entries(positions)) {
+                const { x, y } = gridToCenter(pos.col, pos.row);
+                const dx = px - x, dy = py - y;
+                if (Math.sqrt(dx * dx + dy * dy) <= r + 4) return did;
+            }
+            return null;
+        }
+
+        /* ═══════════════════════════════════════════════════════════
+           DANCERS
+        ═══════════════════════════════════════════════════════════ */
+        function getDancerColor(index) {
+            return PALETTE[index % PALETTE.length];
+        }
+
+        function addDancerPrompt() {
+            document.getElementById('modalDancerTitle').textContent = 'Nuevo Bailarín';
+            document.getElementById('dancerNameInput').value = '';
+            pendingDancerCb = (name) => {
+                const c = choreographies[currentChoreoId];
+                const idx = Object.keys(c.dancers || {}).length;
+                const did = uid();
+                if (!c.dancers) c.dancers = {};
+                c.dancers[did] = { name, color: getDancerColor(idx) };
+                // Place in center of current frame
+                const frameIds = Object.keys(c.frames || {});
+                const frameId = frameIds[currentFrameIdx];
+                if (!c.frames[frameId].positions) c.frames[frameId].positions = {};
+                c.frames[frameId].positions[did] = {
+                    col: Math.floor(GRID_COLS / 2),
+                    row: Math.floor(GRID_ROWS / 2)
+                };
+                renderDancerList();
+                renderCanvas();
+                toast(`✅ Bailarín "${name}" añadido`);
+            };
+            openModal('modalDancerName');
+        }
+
+        function addDancerAtGrid(col, row) {
+            document.getElementById('modalDancerTitle').textContent = 'Nuevo Bailarín';
+            document.getElementById('dancerNameInput').value = '';
+            pendingDancerCb = (name) => {
+                const c = choreographies[currentChoreoId];
+                const idx = Object.keys(c.dancers || {}).length;
+                const did = uid();
+                if (!c.dancers) c.dancers = {};
+                c.dancers[did] = { name, color: getDancerColor(idx) };
+                const frameIds = Object.keys(c.frames || {});
+                const frameId = frameIds[currentFrameIdx];
+                if (!c.frames[frameId].positions) c.frames[frameId].positions = {};
+                c.frames[frameId].positions[did] = { col, row };
+                renderDancerList();
+                renderCanvas();
+                toast(`✅ ${name} añadido`);
+            };
+            openModal('modalDancerName');
+        }
+
+        function confirmDancerName() {
+            const name = document.getElementById('dancerNameInput').value.trim();
+            if (!name) { toast('Escribe un nombre'); return; }
+            closeModal('modalDancerName');
+            if (pendingDancerCb) { pendingDancerCb(name); pendingDancerCb = null; }
+        }
+
+        /** Permite pulsar Enter en el modal */
+        document.addEventListener('keydown', e => {
+            if (e.key === 'Enter') {
+                if (document.getElementById('modalDancerName').classList.contains('open')) confirmDancerName();
+                if (document.getElementById('modalNewChoreo').classList.contains('open')) { createChoreo(); }
+                if (document.getElementById('modalEditChoreo').classList.contains('open')) confirmEditChoreo();
+            }
+        });
+
+        function removeDancerFromFrame(did) {
+            const c = choreographies[currentChoreoId];
+            const frameIds = Object.keys(c.frames || {});
+            const frameId = frameIds[currentFrameIdx];
+            delete c.frames[frameId].positions[did];
+            if (selectedDancerId === did) selectedDancerId = null;
+            toast('Bailarín quitado de esta posición');
+        }
+
+        function renameDancer(did) {
+            const c = choreographies[currentChoreoId];
+            document.getElementById('modalDancerTitle').textContent = 'Renombrar Bailarín';
+            document.getElementById('dancerNameInput').value = c.dancers[did]?.name || '';
+            pendingDancerCb = (name) => {
+                c.dancers[did].name = name;
+                renderDancerList();
+                renderCanvas();
+            };
+            openModal('modalDancerName');
+        }
+
+        function deleteDancerGlobal(did) {
+            const c = choreographies[currentChoreoId];
+            if (!confirm(`¿Eliminar a "${c.dancers[did]?.name}" de toda la coreografía?`)) return;
+            delete c.dancers[did];
+            // Remove from all frames
+            Object.values(c.frames || {}).forEach(f => { if (f.positions) delete f.positions[did]; });
+            if (selectedDancerId === did) selectedDancerId = null;
+            renderDancerList();
+            renderCanvas();
+            toast('Bailarín eliminado');
+        }
+
+        function renderDancerList() {
+            const c = choreographies[currentChoreoId];
+            const list = document.getElementById('dancerList');
+            list.innerHTML = '';
+            if (!c) return;
+
+            Object.entries(c.dancers || {}).forEach(([did, dancer]) => {
+                const item = document.createElement('div');
+                item.className = 'dancer-item' + (did === selectedDancerId ? ' selected' : '');
+                item.innerHTML = `
+      <div class="dancer-dot" style="background:${dancer.color};">${dancer.name.slice(0, 2).toUpperCase()}</div>
+      <span class="dancer-name-text sidebar-dancer-name" style="flex:1;">${escHtml(dancer.name)}</span>
+      <div style="display:flex;gap:2px;flex-shrink:0;">
+        <button class="tool-btn" title="Renombrar" onclick="event.stopPropagation();renameDancer('${did}')">
+          <i data-lucide="pencil" style="width:12px;height:12px;"></i>
+        </button>
+        <button class="tool-btn" title="Eliminar bailarín" onclick="event.stopPropagation();deleteDancerGlobal('${did}')">
+          <i data-lucide="x" style="width:12px;height:12px;color:var(--danger);"></i>
+        </button>
+      </div>
+    `;
+                item.onclick = () => {
+                    selectedDancerId = did;
+                    renderDancerList();
+                    renderCanvas();
+                    updateSelectedInfo();
+                };
+                list.appendChild(item);
+            });
+            lucide.createIcons();
+        }
+
+        function updateSelectedInfo() {
+            const el = document.getElementById('selectedInfo');
+            if (!selectedDancerId) { el.innerHTML = '<span style="font-size:12px;color:var(--muted);">Selecciona un bailarín</span>'; return; }
+            const c = choreographies[currentChoreoId];
+            const dancer = c.dancers[selectedDancerId];
+            const frameIds = Object.keys(c.frames || {});
+            const frameId = frameIds[currentFrameIdx];
+            const pos = c.frames[frameId]?.positions?.[selectedDancerId];
+            el.innerHTML = `
+    <div style="display:flex;align-items:center;gap:6px;margin-bottom:6px;">
+      <div class="dancer-dot" style="background:${dancer.color};">${dancer.name.slice(0, 2).toUpperCase()}</div>
+      <strong>${escHtml(dancer.name)}</strong>
+    </div>
+    ${pos ? `<div>Col: ${pos.col + 1} · Fila: ${pos.row + 1}</div>` : '<div style="color:var(--muted);">No posicionado</div>'}
+  `;
+        }
+
+        /* ═══════════════════════════════════════════════════════════
+           FRAMES
+        ═══════════════════════════════════════════════════════════ */
+        function renderFramesBar() {
+            const c = choreographies[currentChoreoId];
+            const bar = document.getElementById('framesBar');
+            bar.innerHTML = '';
+
+            Object.entries(c.frames || {}).forEach(([fid, frame], idx) => {
+                const chip = document.createElement('div');
+                chip.className = 'frame-chip' + (idx === currentFrameIdx ? ' active' : '');
+                chip.innerHTML = `
+      <span>${escHtml(frame.name || `Pos. ${idx + 1}`)}</span>
+      ${Object.keys(c.frames).length > 1
+                        ? `<button onclick="event.stopPropagation();deleteFrame('${fid}')" style="background:none;border:none;cursor:pointer;padding:0;color:inherit;opacity:0.6;" title="Borrar">
+            <i data-lucide="x" style="width:12px;height:12px;"></i>
+           </button>`
+                        : ''}
+    `;
+                chip.onclick = () => { currentFrameIdx = idx; renderFramesBar(); renderCanvas(); updateSelectedInfo(); };
+                bar.appendChild(chip);
+            });
+
+            // Add button
+            const addBtn = document.createElement('div');
+            addBtn.className = 'frame-chip frame-chip-add';
+            addBtn.title = 'Nueva posición';
+            addBtn.innerHTML = '<i data-lucide="plus" style="width:14px;height:14px;"></i>';
+            addBtn.onclick = addFrame;
+            bar.appendChild(addBtn);
+
+            lucide.createIcons();
+        }
+
+        function addFrame() {
+            const c = choreographies[currentChoreoId];
+            const count = Object.keys(c.frames || {}).length + 1;
+            const fid = uid();
+
+            // Copy positions from current frame
+            const frameIds = Object.keys(c.frames || {});
+            const curFrame = c.frames[frameIds[currentFrameIdx]] || {};
+            const copiedPositions = JSON.parse(JSON.stringify(curFrame.positions || {}));
+
+            c.frames[fid] = { name: `Posición ${count}`, positions: copiedPositions };
+            currentFrameIdx = count - 1;
+            renderFramesBar();
+            renderCanvas();
+            toast('✅ Nueva posición creada (copiada de la anterior)');
+        }
+
+        function deleteFrame(fid) {
+            const c = choreographies[currentChoreoId];
+            if (Object.keys(c.frames).length <= 1) { toast('Debe haber al menos una posición'); return; }
+            if (!confirm('¿Borrar esta posición?')) return;
+            delete c.frames[fid];
+            if (currentFrameIdx >= Object.keys(c.frames).length) currentFrameIdx = Object.keys(c.frames).length - 1;
+            renderFramesBar();
+            renderCanvas();
+        }
+
+        /* ═══════════════════════════════════════════════════════════
+           TOOLS
+        ═══════════════════════════════════════════════════════════ */
+        function setTool(t) {
+            activeTool = t;
+            ['move', 'add', 'delete'].forEach(name => {
+                const btn = document.getElementById('tool' + name.charAt(0).toUpperCase() + name.slice(1));
+                if (btn) btn.classList.toggle('active', name === t);
+            });
+            canvas.style.cursor =
+                t === 'add' ? 'crosshair' :
+                    t === 'delete' ? 'not-allowed' : 'default';
+        }
+
+        /* ═══════════════════════════════════════════════════════════
+           AUDIO
+        ═══════════════════════════════════════════════════════════ */
+        function loadAudio(e) {
+            const file = e.target.files[0];
+            if (!file) return;
+            const url = URL.createObjectURL(file);
+            const player = document.getElementById('audioPlayer');
+            player.src = url;
+            player.play().catch(() => { });
+            toast('🎵 Audio cargado: ' + file.name);
+        }
+
+        /* ═══════════════════════════════════════════════════════════
+           INIT
+        ═══════════════════════════════════════════════════════════ */
+        window.addEventListener('load', () => {
+            lucide.createIcons();
+
+            // Botón "Crear" del modal — sin onclick inline
+            document.getElementById('btnCreateChoreo').addEventListener('click', function () {
+                createChoreo();
+            });
+
+            // Auth state handled by listener above
+        });
+
+        window.addEventListener('resize', () => {
+            if (document.getElementById('editorScreen').classList.contains('active')) {
+                sizeCanvas();
+            }
+        });
+    </script>
+</body>
+
+</html>
